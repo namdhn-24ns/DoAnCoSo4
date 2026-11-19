@@ -1,0 +1,865 @@
+{
+  "schema_version": "2.0",
+  "report": {
+    "tool": "PDFChecker",
+    "version": "2.0.0",
+    "generated_at": "2026-11-16T01:14:43+00:00"
+  },
+  "event": {
+    "kind": "alert",
+    "category": "malware",
+    "type": "pdf-static-analysis",
+    "risk_score": 94,
+    "verdict": "MALICIOUS",
+    "severity": "high"
+  },
+  "file": {
+    "name": "embedded_exe.pdf",
+    "size": 1629,
+    "hash": {
+      "md5": "16f7c691b2e1980dfe6be195d594cf4b",
+      "sha1": "428048382ecae51472cbddef999f78986b45fc97",
+      "sha256": "131b5ca0ce6a8791e58dadedef868c27def3e378b75b456eb0eeae23006cd6d2"
+    }
+  },
+  "iocs": {
+    "file_hashes": {
+      "MD5": "16f7c691b2e1980dfe6be195d594cf4b",
+      "SHA-1": "428048382ecae51472cbddef999f78986b45fc97",
+      "SHA-256": "131b5ca0ce6a8791e58dadedef868c27def3e378b75b456eb0eeae23006cd6d2"
+    },
+    "embedded_hashes": [
+      {
+        "name": "invoice.pdf.exe",
+        "sha256": "e77880bb32fc12cf01d1793e346d9b10f4def4cc999b06e525e8005ce705e123",
+        "md5": "09768bc634ea3c515af8b1f667d08817"
+      },
+      {
+        "name": "notes.txt",
+        "sha256": "a0142e597096d006c5342c788acdb893a869776e02aa6e1c97b58fb56a0dbb00",
+        "md5": "59d873e5d69a77e9bdbbd41e7dc7bf50"
+      }
+    ],
+    "urls": [],
+    "urls_defanged": [],
+    "domains": [],
+    "ips": [],
+    "embedded_filenames": [
+      "invoice.pdf.exe",
+      "notes.txt"
+    ],
+    "cves": [],
+    "yara_rules": [
+      "PDF_Embedded_Dangerous_Filename",
+      "PDF_Launch_Action"
+    ]
+  },
+  "indicators": [
+    {
+      "id": "EMB_DANGEROUS",
+      "category": "embedded",
+      "severity": "high",
+      "title": "File nhúng nguy hiểm: invoice.pdf.exe",
+      "detail": "Đuôi file thực thi (.exe). Nội dung thật là Windows PE (exe/dll/scr). Đuôi kép đánh lừa (ví dụ report.pdf.exe).",
+      "evidence": "SHA-256 e77880bb32fc12cf01d1793e346d9b10f4def4cc999b06e525e8005ce705e123",
+      "points": 30
+    },
+    {
+      "id": "KW_LAUNCH",
+      "category": "structure",
+      "severity": "high",
+      "title": "Keyword /Launch xuất hiện 1 lần",
+      "detail": "Chạy chương trình hoặc lệnh hệ thống bên ngoài PDF.",
+      "evidence": "/Launch ×1",
+      "points": 15
+    },
+    {
+      "id": "YARA_PDF_Embedded_Dangerous_Filename",
+      "category": "yara",
+      "severity": "high",
+      "title": "YARA: PDF_Embedded_Dangerous_Filename",
+      "detail": "Tên file nhúng có đuôi thực thi/script",
+      "evidence": "Quét trên: file (byte thô), objects đã giải nén",
+      "points": 15
+    },
+    {
+      "id": "YARA_PDF_Launch_Action",
+      "category": "yara",
+      "severity": "high",
+      "title": "YARA: PDF_Launch_Action",
+      "detail": "Action /Launch có thể chạy chương trình hệ thống",
+      "evidence": "Quét trên: file (byte thô), objects đã giải nén",
+      "points": 15
+    },
+    {
+      "id": "KW_LAUNCH_AUTO",
+      "category": "structure",
+      "severity": "high",
+      "title": "Tổ hợp /Launch + hành động tự động",
+      "detail": "",
+      "evidence": "",
+      "points": 8
+    },
+    {
+      "id": "KW_OPENACTION",
+      "category": "structure",
+      "severity": "medium",
+      "title": "Keyword /OpenAction xuất hiện 1 lần",
+      "detail": "Tự động thực thi hành động ngay khi mở tài liệu.",
+      "evidence": "/OpenAction ×1",
+      "points": 5
+    },
+    {
+      "id": "KW_EMBEDDEDFILE",
+      "category": "structure",
+      "severity": "medium",
+      "title": "Keyword /EmbeddedFile xuất hiện 3 lần",
+      "detail": "Có tệp đính kèm nhúng trong PDF.",
+      "evidence": "/EmbeddedFile ×3",
+      "points": 2
+    },
+    {
+      "id": "EMB_PRESENT",
+      "category": "embedded",
+      "severity": "low",
+      "title": "PDF nhúng 2 tệp đính kèm",
+      "detail": "",
+      "evidence": "",
+      "points": 3
+    },
+    {
+      "id": "META_EMPTY",
+      "category": "metadata",
+      "severity": "low",
+      "title": "Không có thông tin tác giả/công cụ tạo",
+      "detail": "File không khai báo creator/producer/author (phổ biến ở file sinh tự động).",
+      "evidence": "",
+      "points": 1
+    }
+  ],
+  "analysis": {
+    "schema_version": "2.0",
+    "tool": {
+      "name": "PDFChecker",
+      "version": "2.0.0"
+    },
+    "scan_id": null,
+    "scanned_at": "2026-11-16T01:14:43+00:00",
+    "operator": null,
+    "duration_ms": 16,
+    "file": {
+      "name": "embedded_exe.pdf",
+      "path": "/tmp/samples/embedded_exe.pdf",
+      "size": 1629,
+      "size_human": "1.6 KB",
+      "valid_pdf": true,
+      "detected_type": "PDF document",
+      "pdf_header_offset": 0,
+      "invalid_reason": null,
+      "executable_disguised": false
+    },
+    "hashes": {
+      "MD5": "16f7c691b2e1980dfe6be195d594cf4b",
+      "SHA-1": "428048382ecae51472cbddef999f78986b45fc97",
+      "SHA-256": "131b5ca0ce6a8791e58dadedef868c27def3e378b75b456eb0eeae23006cd6d2"
+    },
+    "virustotal": {
+      "enabled": false,
+      "file": null,
+      "lookups": 0,
+      "requests": 0,
+      "cache_hits": 0
+    },
+    "metadata": {
+      "file_system": {
+        "size": "1629 bytes",
+        "created": "2026-11-16 01:12:45.967529+00:00 UTC",
+        "last_modified": "2026-11-15 14:04:27.293678+00:00 UTC",
+        "last_accessed": "2026-11-15 14:04:27.293678+00:00 UTC",
+        "permissions_octal": "644",
+        "permissions_readable_octal": "rw-r--r--"
+      },
+      "document_info": {
+        "format": "PDF 1.7"
+      },
+      "structural_info": {
+        "page_count": 1,
+        "is_encrypted": false,
+        "is_pdfa": false,
+        "is_pdfx": false,
+        "file_format": "PDF 1.7",
+        "pdf_version": "Unknown",
+        "permissions": "Print, Modify, Copy, Annotate, Fill Forms, Assemble, Print High Quality",
+        "has_xmp": false
+      },
+      "page_info": {
+        "page_size": "595.0 x 842.0 pt",
+        "page_rotation": 0
+      },
+      "document_structure": {
+        "has_outline": false,
+        "has_bookmarks": false,
+        "has_form_fields": false
+      },
+      "content_info": {
+        "has_images": false,
+        "has_text": true,
+        "has_javascript": false
+      },
+      "security_info": {},
+      "additional_properties": {
+        "document_id": "C398C3A9C2A42A4FC392300F00C384C2",
+        "language": "Not available",
+        "page_mode": "UseAttachments",
+        "page_layout": "SinglePage",
+        "is_linearized": false,
+        "is_repaired": false,
+        "needs_password": false
+      },
+      "edit_history": {
+        "version_count": 1,
+        "eof_markers": 1,
+        "incremental_updates": 0,
+        "header_offset": 0
+      },
+      "anomalies": [
+        {
+          "id": "META_EMPTY",
+          "severity": "low",
+          "title": "Không có thông tin tác giả/công cụ tạo",
+          "detail": "File không khai báo creator/producer/author (phổ biến ở file sinh tự động)."
+        }
+      ]
+    },
+    "structure": {
+      "keywords": [
+        {
+          "name": "/Launch",
+          "severity": "high",
+          "description": "Chạy chương trình hoặc lệnh hệ thống bên ngoài PDF.",
+          "raw_count": 1,
+          "parsed_count": 1,
+          "count": 1,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/RichMedia",
+          "severity": "high",
+          "description": "Nhúng Flash/media: bề mặt khai thác lịch sử rất lớn.",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/EmbeddedFile",
+          "severity": "medium",
+          "description": "Có tệp đính kèm nhúng trong PDF.",
+          "raw_count": 3,
+          "parsed_count": 2,
+          "count": 3,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/OpenAction",
+          "severity": "medium",
+          "description": "Tự động thực thi hành động ngay khi mở tài liệu.",
+          "raw_count": 1,
+          "parsed_count": 1,
+          "count": 1,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/AA",
+          "severity": "medium",
+          "description": "Additional Actions: kích hoạt hành động theo sự kiện (mở/đóng trang, di chuột...).",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/GoToE",
+          "severity": "medium",
+          "description": "Nhảy tới tài liệu nhúng.",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/GoToR",
+          "severity": "medium",
+          "description": "Nhảy tới tài liệu từ xa (có thể rò rỉ thông tin xác thực NTLM).",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/ImportData",
+          "severity": "medium",
+          "description": "Nhập dữ liệu từ file ngoài vào biểu mẫu.",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/JBIG2Decode",
+          "severity": "medium",
+          "description": "Bộ giải mã ảnh JBIG2 (liên quan các lỗ hổng như CVE-2009-0658).",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/JS",
+          "severity": "medium",
+          "description": "Khoá chứa mã JavaScript của action/field.",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/JavaScript",
+          "severity": "medium",
+          "description": "Action JavaScript: nhúng mã script thực thi trong trình đọc PDF.",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/SubmitForm",
+          "severity": "medium",
+          "description": "Gửi dữ liệu biểu mẫu ra máy chủ bên ngoài (phishing/exfiltration).",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/XFA",
+          "severity": "medium",
+          "description": "XML Forms Architecture: có thể chứa script và là vector khai thác lịch sử.",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/AcroForm",
+          "severity": "low",
+          "description": "Biểu mẫu tương tác (có thể chứa script hoặc dùng cho phishing).",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/ObjStm",
+          "severity": "low",
+          "description": "Object stream: nén/ẩn nhiều object (phổ biến ở PDF hiện đại nhưng cũng dùng để giấu keyword).",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/Encrypt",
+          "severity": "info",
+          "description": "Tài liệu có mã hoá.",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        },
+        {
+          "name": "/URI",
+          "severity": "info",
+          "description": "Liên kết URI (xem tab Links).",
+          "raw_count": 0,
+          "parsed_count": 0,
+          "count": 0,
+          "hidden_in_objstm": 0,
+          "obfuscated_count": 0
+        }
+      ],
+      "dangerous_present": [
+        "/Launch",
+        "/EmbeddedFile",
+        "/OpenAction"
+      ],
+      "basic_counts": {
+        "obj": 9,
+        "endobj": 9,
+        "stream": 3,
+        "endstream": 3,
+        "xref": 1,
+        "trailer": 1,
+        "startxref": 1,
+        "%%EOF": 1,
+        "pages": 1
+      },
+      "obfuscated_names": [],
+      "colors_over_2_24": 0,
+      "anomalies": [],
+      "streams": {
+        "total": 3,
+        "analyzed": 3,
+        "threshold": 7.2,
+        "suspicious_count": 0,
+        "high_entropy_count": 0,
+        "multi_filter_count": 0,
+        "filters": {
+          "FlateDecode": 1
+        },
+        "max_entropy": 4.371,
+        "top": [
+          {
+            "xref": 6,
+            "type": "content/other",
+            "filters": [],
+            "raw_length": 92,
+            "decoded_length": 92,
+            "entropy_raw": 4.371,
+            "entropy_decoded": 4.371,
+            "suspicious": false,
+            "reasons": []
+          },
+          {
+            "xref": 8,
+            "type": "embedded_file",
+            "filters": [],
+            "raw_length": 19,
+            "decoded_length": 19,
+            "entropy_raw": 3.156,
+            "entropy_decoded": 3.156,
+            "suspicious": false,
+            "reasons": []
+          },
+          {
+            "xref": 7,
+            "type": "embedded_file",
+            "filters": [
+              "FlateDecode"
+            ],
+            "raw_length": 59,
+            "decoded_length": 304,
+            "entropy_raw": 5.302,
+            "entropy_decoded": 1.679,
+            "suspicious": false,
+            "reasons": []
+          }
+        ]
+      },
+      "notes": []
+    },
+    "javascript": {
+      "has_javascript": false,
+      "javascript_count": 0,
+      "javascript_sources": [],
+      "suspicious_patterns": [],
+      "auto_execute": false,
+      "obfuscated": false,
+      "known_exploit_apis": [],
+      "heap_spray": false,
+      "extraction_errors": []
+    },
+    "links": {
+      "count": 0,
+      "links": [],
+      "domains": [],
+      "flagged_count": 0,
+      "vt_checked": 0,
+      "vt_skipped": 0
+    },
+    "embedded": {
+      "count": 2,
+      "files": [
+        {
+          "name": "invoice.pdf.exe",
+          "filename": "invoice.pdf.exe",
+          "hashes": {
+            "MD5": "09768bc634ea3c515af8b1f667d08817",
+            "SHA-1": "9a744610ad5801b908bb2838ee361c3723bb21ca",
+            "SHA-256": "e77880bb32fc12cf01d1793e346d9b10f4def4cc999b06e525e8005ce705e123"
+          },
+          "source": "EmbeddedFiles (name tree)",
+          "description": "Hoa don",
+          "page": null,
+          "size": 304,
+          "detected_type": "Windows PE (exe/dll/scr)",
+          "detected_kind": "pe",
+          "extension": ".exe",
+          "magic_mismatch": false,
+          "is_executable": true,
+          "is_script": false,
+          "macro_capable": false,
+          "dangerous": true,
+          "risk": "high",
+          "reasons": [
+            "Đuôi file thực thi (.exe).",
+            "Nội dung thật là Windows PE (exe/dll/scr).",
+            "Đuôi kép đánh lừa (ví dụ report.pdf.exe).",
+            "Khớp luật YARA mức cao: PDF_Embedded_Executable"
+          ],
+          "size_human": "304 B",
+          "sha256": "e77880bb32fc12cf01d1793e346d9b10f4def4cc999b06e525e8005ce705e123",
+          "vt": null,
+          "yara": [
+            {
+              "rule": "PDF_Embedded_Executable",
+              "namespace": "default",
+              "tags": [],
+              "severity": "high",
+              "description": "Chuỗi đặc trưng của file PE nhúng (This program cannot be run in DOS mode)",
+              "reference": "",
+              "scanned": [
+                "embedded:invoice.pdf.exe"
+              ],
+              "strings": [
+                {
+                  "id": "$mz",
+                  "offset": 0,
+                  "data": "MZ"
+                },
+                {
+                  "id": "$dos",
+                  "offset": 62,
+                  "data": "This program cannot be run in DOS mode"
+                }
+              ]
+            }
+          ],
+          "nested_pdf_keywords": [],
+          "extracted_to": null
+        },
+        {
+          "name": "notes.txt",
+          "filename": "notes.txt",
+          "hashes": {
+            "MD5": "59d873e5d69a77e9bdbbd41e7dc7bf50",
+            "SHA-1": "7e0ebbe6c4a80b6320b5e0fcefae6218ca2c3a15",
+            "SHA-256": "a0142e597096d006c5342c788acdb893a869776e02aa6e1c97b58fb56a0dbb00"
+          },
+          "source": "EmbeddedFiles (name tree)",
+          "description": "notes.txt",
+          "page": null,
+          "size": 19,
+          "detected_type": "Văn bản thuần",
+          "detected_kind": "text",
+          "extension": ".txt",
+          "magic_mismatch": false,
+          "is_executable": false,
+          "is_script": false,
+          "macro_capable": false,
+          "dangerous": false,
+          "risk": "info",
+          "reasons": [],
+          "size_human": "19 B",
+          "sha256": "a0142e597096d006c5342c788acdb893a869776e02aa6e1c97b58fb56a0dbb00",
+          "vt": null,
+          "yara": [],
+          "nested_pdf_keywords": [],
+          "extracted_to": null
+        }
+      ],
+      "has_executable": true,
+      "has_script": false,
+      "has_dangerous": true,
+      "has_macro_capable": false,
+      "extracted_dir": null,
+      "errors": []
+    },
+    "yara": {
+      "available": true,
+      "matches": [
+        {
+          "rule": "PDF_Embedded_Dangerous_Filename",
+          "namespace": "default",
+          "tags": [],
+          "severity": "high",
+          "description": "Tên file nhúng có đuôi thực thi/script",
+          "reference": "",
+          "scanned": [
+            "file (byte thô)",
+            "objects đã giải nén"
+          ],
+          "strings": [
+            {
+              "id": "$f",
+              "offset": 195,
+              "data": "/F(invoice.pdf.exe)"
+            },
+            {
+              "id": "$f",
+              "offset": 214,
+              "data": "/UF(invoice.pdf.exe)"
+            }
+          ]
+        },
+        {
+          "rule": "PDF_Launch_Action",
+          "namespace": "default",
+          "tags": [],
+          "severity": "high",
+          "description": "Action /Launch có thể chạy chương trình hệ thống",
+          "reference": "",
+          "scanned": [
+            "file (byte thô)",
+            "objects đã giải nén"
+          ],
+          "strings": [
+            {
+              "id": "$launch",
+              "offset": 1240,
+              "data": "/Launch"
+            },
+            {
+              "id": "$win",
+              "offset": 663,
+              "data": "/Win"
+            },
+            {
+              "id": "$win",
+              "offset": 1247,
+              "data": "/Win"
+            },
+            {
+              "id": "$cmd",
+              "offset": 195,
+              "data": "/F(invoice.pdf.exe)"
+            },
+            {
+              "id": "$cmd",
+              "offset": 1253,
+              "data": "/F(cmd.exe)"
+            }
+          ]
+        }
+      ],
+      "status": {
+        "available": true,
+        "rules_dir": "/home/claude/PDFChecker/rules",
+        "rule_files": [
+          "pdf_exploits.yar",
+          "pdf_phishing.yar"
+        ],
+        "errors": [],
+        "reason": "",
+        "engine": "yara-python 4.5.4"
+      }
+    },
+    "risk": {
+      "score": 94,
+      "verdict": "MALICIOUS",
+      "verdict_vi": "Nguy hiểm cao",
+      "thresholds": {
+        "suspicious": 25,
+        "malicious": 60
+      },
+      "indicators": [
+        {
+          "id": "EMB_DANGEROUS",
+          "category": "embedded",
+          "severity": "high",
+          "title": "File nhúng nguy hiểm: invoice.pdf.exe",
+          "detail": "Đuôi file thực thi (.exe). Nội dung thật là Windows PE (exe/dll/scr). Đuôi kép đánh lừa (ví dụ report.pdf.exe).",
+          "evidence": "SHA-256 e77880bb32fc12cf01d1793e346d9b10f4def4cc999b06e525e8005ce705e123",
+          "points": 30
+        },
+        {
+          "id": "KW_LAUNCH",
+          "category": "structure",
+          "severity": "high",
+          "title": "Keyword /Launch xuất hiện 1 lần",
+          "detail": "Chạy chương trình hoặc lệnh hệ thống bên ngoài PDF.",
+          "evidence": "/Launch ×1",
+          "points": 15
+        },
+        {
+          "id": "YARA_PDF_Embedded_Dangerous_Filename",
+          "category": "yara",
+          "severity": "high",
+          "title": "YARA: PDF_Embedded_Dangerous_Filename",
+          "detail": "Tên file nhúng có đuôi thực thi/script",
+          "evidence": "Quét trên: file (byte thô), objects đã giải nén",
+          "points": 15
+        },
+        {
+          "id": "YARA_PDF_Launch_Action",
+          "category": "yara",
+          "severity": "high",
+          "title": "YARA: PDF_Launch_Action",
+          "detail": "Action /Launch có thể chạy chương trình hệ thống",
+          "evidence": "Quét trên: file (byte thô), objects đã giải nén",
+          "points": 15
+        },
+        {
+          "id": "KW_LAUNCH_AUTO",
+          "category": "structure",
+          "severity": "high",
+          "title": "Tổ hợp /Launch + hành động tự động",
+          "detail": "",
+          "evidence": "",
+          "points": 8
+        },
+        {
+          "id": "KW_OPENACTION",
+          "category": "structure",
+          "severity": "medium",
+          "title": "Keyword /OpenAction xuất hiện 1 lần",
+          "detail": "Tự động thực thi hành động ngay khi mở tài liệu.",
+          "evidence": "/OpenAction ×1",
+          "points": 5
+        },
+        {
+          "id": "KW_EMBEDDEDFILE",
+          "category": "structure",
+          "severity": "medium",
+          "title": "Keyword /EmbeddedFile xuất hiện 3 lần",
+          "detail": "Có tệp đính kèm nhúng trong PDF.",
+          "evidence": "/EmbeddedFile ×3",
+          "points": 2
+        },
+        {
+          "id": "EMB_PRESENT",
+          "category": "embedded",
+          "severity": "low",
+          "title": "PDF nhúng 2 tệp đính kèm",
+          "detail": "",
+          "evidence": "",
+          "points": 3
+        },
+        {
+          "id": "META_EMPTY",
+          "category": "metadata",
+          "severity": "low",
+          "title": "Không có thông tin tác giả/công cụ tạo",
+          "detail": "File không khai báo creator/producer/author (phổ biến ở file sinh tự động).",
+          "evidence": "",
+          "points": 1
+        }
+      ],
+      "breakdown": [
+        {
+          "category": "embedded",
+          "label": "File nhúng",
+          "points": 33,
+          "cap": 40,
+          "contribution": 33
+        },
+        {
+          "category": "structure",
+          "label": "Cấu trúc & keyword",
+          "points": 30,
+          "cap": 30,
+          "contribution": 30
+        },
+        {
+          "category": "yara",
+          "label": "YARA",
+          "points": 30,
+          "cap": 30,
+          "contribution": 30
+        },
+        {
+          "category": "metadata",
+          "label": "Metadata",
+          "points": 1,
+          "cap": 10,
+          "contribution": 1
+        }
+      ],
+      "overrides": [
+        "File thực thi nhúng kết hợp cơ chế tự chạy: nâng lên mức nguy hiểm."
+      ],
+      "summary": "Nhiều dấu hiệu độc hại (điểm 94/100). Chỉ báo nổi bật: File nhúng nguy hiểm: invoice.pdf.exe; Keyword /Launch xuất hiện 1 lần; YARA: PDF_Embedded_Dangerous_Filename.",
+      "high_count": 5,
+      "medium_count": 2,
+      "low_count": 2
+    },
+    "iocs": {
+      "file_hashes": {
+        "MD5": "16f7c691b2e1980dfe6be195d594cf4b",
+        "SHA-1": "428048382ecae51472cbddef999f78986b45fc97",
+        "SHA-256": "131b5ca0ce6a8791e58dadedef868c27def3e378b75b456eb0eeae23006cd6d2"
+      },
+      "embedded_hashes": [
+        {
+          "name": "invoice.pdf.exe",
+          "sha256": "e77880bb32fc12cf01d1793e346d9b10f4def4cc999b06e525e8005ce705e123",
+          "md5": "09768bc634ea3c515af8b1f667d08817"
+        },
+        {
+          "name": "notes.txt",
+          "sha256": "a0142e597096d006c5342c788acdb893a869776e02aa6e1c97b58fb56a0dbb00",
+          "md5": "59d873e5d69a77e9bdbbd41e7dc7bf50"
+        }
+      ],
+      "urls": [],
+      "urls_defanged": [],
+      "domains": [],
+      "ips": [],
+      "embedded_filenames": [
+        "invoice.pdf.exe",
+        "notes.txt"
+      ],
+      "cves": [],
+      "yara_rules": [
+        "PDF_Embedded_Dangerous_Filename",
+        "PDF_Launch_Action"
+      ]
+    },
+    "forensics": {
+      "method": "os.stat + os.utime (ns)",
+      "restored": true,
+      "restore_error": null,
+      "mtime_unchanged": true,
+      "atime_restored": true,
+      "size_unchanged": true,
+      "hash_checked": true,
+      "hash_unchanged": true,
+      "integrity_ok": true,
+      "before": {
+        "size": 1629,
+        "atime": "2026-11-15T14:04:27.293678+00:00",
+        "mtime": "2026-11-15T14:04:27.293678+00:00",
+        "ctime_or_created": "2026-11-16T01:12:45.967529+00:00",
+        "atime_ns": 1794751467293677476,
+        "mtime_ns": 1794751467293677476
+      },
+      "after": {
+        "size": 1629,
+        "atime": "2026-11-15T14:04:27.293678+00:00",
+        "mtime": "2026-11-15T14:04:27.293678+00:00",
+        "ctime_or_created": "2026-11-16T01:14:43.339523+00:00",
+        "atime_ns": 1794751467293677476,
+        "mtime_ns": 1794751467293677476
+      },
+      "ctime_note": "ctime (thời điểm tạo trên Windows / đổi metadata trên Unix) do hệ điều hành quản lý nên không thể khôi phục bằng os.utime; mtime và atime đã được khôi phục."
+    },
+    "errors": [],
+    "warnings": []
+  }
+}

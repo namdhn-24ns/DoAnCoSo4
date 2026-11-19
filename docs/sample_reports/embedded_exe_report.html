@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo PDFChecker - embedded_exe.pdf</title>
+<style>
+:root{--bg:#FAF9F5;--card:#fff;--line:#E6E4DD;--ink:#1F1E1D;--muted:#6B6A66;--accent:#D97757;--accent-d:#C96442;
+--high:#B5473A;--medium:#C98A2B;--low:#7A8F5B;--info:#8A8780;--safe:#4F8A5B;--code:#F7F5EF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Inter","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:40px 24px 64px}
+h1,h2{font-family:"Newsreader","Lora",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+h1{font-size:30px;margin:0 0 4px}
+h2{font-size:21px;margin:36px 0 12px}
+.sub{color:var(--muted);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(31,30,29,.04);margin-bottom:16px}
+.hero{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.gauge{width:220px;flex:none;text-align:center}
+.gauge .score{font:600 40px "Newsreader",Georgia,serif;margin-top:-52px}
+.gauge .of{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:600;font-size:13px;color:#fff}
+.sev-high{background:var(--high)}.sev-medium{background:var(--medium)}.sev-low{background:var(--low)}.sev-info{background:var(--info)}
+.v-SAFE{background:var(--safe)}.v-SUSPICIOUS{background:var(--medium)}.v-MALICIOUS{background:var(--high)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:13px}
+.mono,code,pre{font-family:"JetBrains Mono",Consolas,"Courier New",monospace;font-size:12.5px}
+.hash{word-break:break-all}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-all;max-height:320px;overflow:auto}
+.kv td:first-child{width:200px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.foot{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+@media print{body{background:#fff}.wrap{padding:0}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body><div class="wrap">
+
+<h1>Báo cáo phân tích PDF</h1>
+<p class="sub">embedded_exe.pdf · tạo bởi PDFChecker 2.0.0 lúc 2026-11-16T01:14:43+00:00 UTC</p>
+
+<div class="card hero" style="margin-top:20px">
+  <div class="gauge">
+    <svg viewBox="0 0 200 110" width="220" aria-label="Điểm rủi ro 94 trên 100">
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#EEEBE3" stroke-width="16" stroke-linecap="round"/>
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#B5473A" stroke-width="16" stroke-linecap="round" stroke-dasharray="236.2 252"/>
+    </svg>
+    <div class="score">94</div><div class="of">trên 100</div>
+  </div>
+  <div style="flex:1;min-width:260px">
+    <span class="pill v-MALICIOUS">MALICIOUS · Nguy hiểm cao</span>
+    <p style="margin:12px 0 8px">Nhiều dấu hiệu độc hại (điểm 94/100). Chỉ báo nổi bật: File nhúng nguy hiểm: invoice.pdf.exe; Keyword /Launch xuất hiện 1 lần; YARA: PDF_Embedded_Dangerous_Filename.</p>
+    <p class="sub">5 chỉ báo mức cao, 2 mức trung bình, 2 mức thấp.</p>
+<p class="sub">Luật nâng mức: File thực thi nhúng kết hợp cơ chế tự chạy: nâng lên mức nguy hiểm.</p>  </div>
+</div>
+
+<h2>Chỉ báo rủi ro (IoCs)</h2>
+<div class="card">
+<table><tr><th style="width:90px">Mức độ</th><th>Chỉ báo</th><th>Chi tiết / bằng chứng</th><th style="width:50px">Điểm</th></tr>
+<tr><td><span class="pill sev-high">Cao</span></td><td>File nhúng nguy hiểm: invoice.pdf.exe</td>
+<td>Đuôi file thực thi (.exe). Nội dung thật là Windows PE (exe/dll/scr). Đuôi kép đánh lừa (ví dụ report.pdf.exe).<div class="mono hash" style="color:var(--muted)">SHA-256 e77880bb32fc12cf01d1793e346d9b10f4def4cc999b06e525e8005ce705e123</div></td><td>30</td></tr>
+<tr><td><span class="pill sev-high">Cao</span></td><td>Keyword /Launch xuất hiện 1 lần</td>
+<td>Chạy chương trình hoặc lệnh hệ thống bên ngoài PDF.<div class="mono hash" style="color:var(--muted)">/Launch ×1</div></td><td>15</td></tr>
+<tr><td><span class="pill sev-high">Cao</span></td><td>YARA: PDF_Embedded_Dangerous_Filename</td>
+<td>Tên file nhúng có đuôi thực thi/script<div class="mono hash" style="color:var(--muted)">Quét trên: file (byte thô), objects đã giải nén</div></td><td>15</td></tr>
+<tr><td><span class="pill sev-high">Cao</span></td><td>YARA: PDF_Launch_Action</td>
+<td>Action /Launch có thể chạy chương trình hệ thống<div class="mono hash" style="color:var(--muted)">Quét trên: file (byte thô), objects đã giải nén</div></td><td>15</td></tr>
+<tr><td><span class="pill sev-high">Cao</span></td><td>Tổ hợp /Launch + hành động tự động</td>
+<td></td><td>8</td></tr>
+<tr><td><span class="pill sev-medium">Trung bình</span></td><td>Keyword /OpenAction xuất hiện 1 lần</td>
+<td>Tự động thực thi hành động ngay khi mở tài liệu.<div class="mono hash" style="color:var(--muted)">/OpenAction ×1</div></td><td>5</td></tr>
+<tr><td><span class="pill sev-medium">Trung bình</span></td><td>Keyword /EmbeddedFile xuất hiện 3 lần</td>
+<td>Có tệp đính kèm nhúng trong PDF.<div class="mono hash" style="color:var(--muted)">/EmbeddedFile ×3</div></td><td>2</td></tr>
+<tr><td><span class="pill sev-low">Thấp</span></td><td>PDF nhúng 2 tệp đính kèm</td>
+<td></td><td>3</td></tr>
+<tr><td><span class="pill sev-low">Thấp</span></td><td>Không có thông tin tác giả/công cụ tạo</td>
+<td>File không khai báo creator/producer/author (phổ biến ở file sinh tự động).</td><td>1</td></tr>
+</table>
+</div>
+
+<h2>Thông tin file và mã băm</h2>
+<div class="card"><table class="kv">
+<tr><td>Tên file</td><td>embedded_exe.pdf</td></tr>
+<tr><td>Đường dẫn</td><td class="hash">/tmp/samples/embedded_exe.pdf</td></tr>
+<tr><td>Kích thước</td><td>1.6 KB (1629 byte)</td></tr>
+<tr><td>Loại nhận diện</td><td>PDF document</td></tr>
+<tr><td>MD5</td><td class="mono hash">16f7c691b2e1980dfe6be195d594cf4b</td></tr><tr><td>SHA-1</td><td class="mono hash">428048382ecae51472cbddef999f78986b45fc97</td></tr><tr><td>SHA-256</td><td class="mono hash">131b5ca0ce6a8791e58dadedef868c27def3e378b75b456eb0eeae23006cd6d2</td></tr></table></div>
+
+<h2>VirusTotal</h2>
+<div class="card">
+<p class="sub">Không tra cứu VirusTotal trong lần quét này.</p></div>
+
+<h2>Cấu trúc và từ khoá nguy hiểm</h2>
+<div class="card"><table><tr><th>Keyword</th><th>Mức độ</th><th>Raw</th><th>Parsed</th><th>Mô tả</th></tr>
+<tr><td class="mono">/Launch</td><td><span class="pill sev-high">Cao</span></td><td>1</td><td>1</td><td>Chạy chương trình hoặc lệnh hệ thống bên ngoài PDF.</td></tr>
+<tr><td class="mono">/EmbeddedFile</td><td><span class="pill sev-medium">Trung bình</span></td><td>3</td><td>2</td><td>Có tệp đính kèm nhúng trong PDF.</td></tr>
+<tr><td class="mono">/OpenAction</td><td><span class="pill sev-medium">Trung bình</span></td><td>1</td><td>1</td><td>Tự động thực thi hành động ngay khi mở tài liệu.</td></tr>
+</table>
+<p class="sub" style="margin-top:12px">Stream: 3 · entropy cao nhất 4.371 bit/byte · stream đáng ngờ: 0 (ngưỡng 7.2).</p>
+</div>
+
+<h2>Luật YARA khớp</h2>
+<div class="card"><table><tr><th>Luật</th><th>Mức độ</th><th>Mô tả</th></tr>
+<tr><td class="mono">PDF_Embedded_Dangerous_Filename</td><td><span class="pill sev-high">Cao</span></td><td>Tên file nhúng có đuôi thực thi/script</td></tr><tr><td class="mono">PDF_Launch_Action</td><td><span class="pill sev-high">Cao</span></td><td>Action /Launch có thể chạy chương trình hệ thống</td></tr></table></div>
+
+
+<h2>Liên kết và tệp nhúng</h2>
+<div class="card">
+<p class="sub">Không có liên kết.</p></div>
+<div class="card">
+<table><tr><th>Tệp nhúng</th><th>Loại thật</th><th>Mức độ</th><th>SHA-256</th></tr>
+<tr><td>invoice.pdf.exe<div class="sub">Đuôi file thực thi (.exe). Nội dung thật là Windows PE (exe/dll/scr). Đuôi kép đánh lừa (ví dụ report.pdf.exe). Khớp luật YARA mức cao: PDF_Embedded_Executable</div></td><td>Windows PE (exe/dll/scr)</td><td><span class="pill sev-high">Cao</span></td><td class="mono hash">e77880bb32fc12cf01d1793e346d9b10f4def4cc999b06e525e8005ce705e123</td></tr><tr><td>notes.txt<div class="sub"></div></td><td>Văn bản thuần</td><td><span class="pill sev-info">Thông tin</span></td><td class="mono hash">a0142e597096d006c5342c788acdb893a869776e02aa6e1c97b58fb56a0dbb00</td></tr></table>
+</div>
+
+<h2>Metadata và pháp y số</h2>
+<div class="card"><table class="kv">
+<tr><td>format</td><td>PDF 1.7</td></tr><tr><td>Phiên bản PDF</td><td>Unknown</td></tr>
+<tr><td>Số trang</td><td>1</td></tr>
+<tr><td>Cập nhật tăng dần</td><td>0</td></tr>
+</table></div>
+<div class="card"><table class="kv">
+<tr><td>Phương pháp bảo toàn</td><td>os.stat + os.utime (ns)</td></tr>
+<tr><td>mtime / atime khôi phục</td><td>Có</td></tr>
+<tr><td>SHA-256 trước = sau</td><td>Khớp</td></tr>
+<tr><td>Ghi chú</td><td class="sub">ctime (thời điểm tạo trên Windows / đổi metadata trên Unix) do hệ điều hành quản lý nên không thể khôi phục bằng os.utime; mtime và atime đã được khôi phục.</td></tr>
+</table></div>
+
+<p class="foot">Báo cáo sinh tự động từ phân tích tĩnh; điểm rủi ro mang tính hỗ trợ quyết định, không thay thế phân tích động trong sandbox. URL trong danh sách liên kết và chỉ báo được defang để tránh bấm nhầm; mã JavaScript được hiển thị nguyên văn dưới dạng văn bản (không phải liên kết).</p>
+</div></body></html>

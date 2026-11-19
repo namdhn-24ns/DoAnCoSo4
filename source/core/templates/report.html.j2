@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo PDFChecker - {{ r.file.name }}</title>
+<style>
+:root{--bg:#FAF9F5;--card:#fff;--line:#E6E4DD;--ink:#1F1E1D;--muted:#6B6A66;--accent:#D97757;--accent-d:#C96442;
+--high:#B5473A;--medium:#C98A2B;--low:#7A8F5B;--info:#8A8780;--safe:#4F8A5B;--code:#F7F5EF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Inter","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:40px 24px 64px}
+h1,h2{font-family:"Newsreader","Lora",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+h1{font-size:30px;margin:0 0 4px}
+h2{font-size:21px;margin:36px 0 12px}
+.sub{color:var(--muted);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(31,30,29,.04);margin-bottom:16px}
+.hero{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.gauge{width:220px;flex:none;text-align:center}
+.gauge .score{font:600 40px "Newsreader",Georgia,serif;margin-top:-52px}
+.gauge .of{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:600;font-size:13px;color:#fff}
+.sev-high{background:var(--high)}.sev-medium{background:var(--medium)}.sev-low{background:var(--low)}.sev-info{background:var(--info)}
+.v-SAFE{background:var(--safe)}.v-SUSPICIOUS{background:var(--medium)}.v-MALICIOUS{background:var(--high)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:13px}
+.mono,code,pre{font-family:"JetBrains Mono",Consolas,"Courier New",monospace;font-size:12.5px}
+.hash{word-break:break-all}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-all;max-height:320px;overflow:auto}
+.kv td:first-child{width:200px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.foot{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+@media print{body{background:#fff}.wrap{padding:0}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body><div class="wrap">
+
+<h1>Báo cáo phân tích PDF</h1>
+<p class="sub">{{ r.file.name }} · tạo bởi PDFChecker {{ r.tool.version }} lúc {{ r.scanned_at }} UTC{% if r.operator %} · người thực hiện: {{ r.operator }}{% endif %}</p>
+
+<div class="card hero" style="margin-top:20px">
+  <div class="gauge">
+    <svg viewBox="0 0 200 110" width="220" aria-label="Điểm rủi ro {{ r.risk.score }} trên 100">
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#EEEBE3" stroke-width="16" stroke-linecap="round"/>
+      <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="{{ verdict_color }}" stroke-width="16" stroke-linecap="round" stroke-dasharray="{{ gauge_len }} 252"/>
+    </svg>
+    <div class="score">{{ r.risk.score }}</div><div class="of">trên 100</div>
+  </div>
+  <div style="flex:1;min-width:260px">
+    <span class="pill v-{{ r.risk.verdict }}">{{ r.risk.verdict }} · {{ r.risk.verdict_vi }}</span>
+    <p style="margin:12px 0 8px">{{ r.risk.summary }}</p>
+    <p class="sub">{{ r.risk.high_count }} chỉ báo mức cao, {{ r.risk.medium_count }} mức trung bình, {{ r.risk.low_count }} mức thấp.</p>
+    {% for o in r.risk.overrides %}<p class="sub">Luật nâng mức: {{ o }}</p>{% endfor %}
+  </div>
+</div>
+
+<h2>Chỉ báo rủi ro (IoCs)</h2>
+<div class="card">
+{% if r.risk.indicators %}
+<table><tr><th style="width:90px">Mức độ</th><th>Chỉ báo</th><th>Chi tiết / bằng chứng</th><th style="width:50px">Điểm</th></tr>
+{% for i in r.risk.indicators %}
+<tr><td><span class="pill sev-{{ i.severity }}">{{ sev_label[i.severity] }}</span></td><td>{{ i.title }}</td>
+<td>{{ i.detail }}{% if i.evidence %}<div class="mono hash" style="color:var(--muted)">{{ i.evidence }}</div>{% endif %}</td><td>{{ i.points }}</td></tr>
+{% endfor %}</table>
+{% else %}<p class="sub">Không có chỉ báo nào.</p>{% endif %}
+</div>
+
+<h2>Thông tin file và mã băm</h2>
+<div class="card"><table class="kv">
+<tr><td>Tên file</td><td>{{ r.file.name }}</td></tr>
+<tr><td>Đường dẫn</td><td class="hash">{{ r.file.path }}</td></tr>
+<tr><td>Kích thước</td><td>{{ r.file.size_human }} ({{ r.file.size }} byte)</td></tr>
+<tr><td>Loại nhận diện</td><td>{{ r.file.detected_type }}{% if not r.file.valid_pdf %} (không phải PDF hợp lệ){% endif %}</td></tr>
+{% if r.hashes %}{% for k, v in r.hashes.items() %}<tr><td>{{ k }}</td><td class="mono hash">{{ v }}</td></tr>{% endfor %}{% endif %}
+</table></div>
+
+{% set vt = r.virustotal.file %}
+<h2>VirusTotal</h2>
+<div class="card">
+{% if vt and vt.status == 'ok' %}
+<p><b>{{ vt.malicious }}</b> độc hại · <b>{{ vt.suspicious }}</b> nghi ngờ · {{ vt.harmless }} vô hại · {{ vt.undetected }} không phát hiện (tổng {{ vt.total }} engine){% if vt.cached %} · dữ liệu từ cache{% endif %}</p>
+{% if vt.threat_label %}<p class="sub">Nhãn mối đe doạ: {{ vt.threat_label }}</p>{% endif %}
+{% elif vt %}<p class="sub">{{ vt.message or vt.status }}</p>
+{% else %}<p class="sub">Không tra cứu VirusTotal trong lần quét này.</p>{% endif %}
+</div>
+
+{% if r.structure %}
+<h2>Cấu trúc và từ khoá nguy hiểm</h2>
+<div class="card"><table><tr><th>Keyword</th><th>Mức độ</th><th>Raw</th><th>Parsed</th><th>Mô tả</th></tr>
+{% for k in r.structure.keywords if k.count %}
+<tr><td class="mono">{{ k.name }}</td><td><span class="pill sev-{{ k.severity }}">{{ sev_label[k.severity] }}</span></td><td>{{ k.raw_count }}</td><td>{{ k.parsed_count }}</td><td>{{ k.description }}</td></tr>
+{% else %}<tr><td colspan="5" class="sub">Không có keyword nhạy cảm.</td></tr>{% endfor %}</table>
+<p class="sub" style="margin-top:12px">Stream: {{ r.structure.streams.total }} · entropy cao nhất {{ r.structure.streams.max_entropy }} bit/byte · stream đáng ngờ: {{ r.structure.streams.suspicious_count }} (ngưỡng {{ r.structure.streams.threshold }}).</p>
+</div>
+{% endif %}
+
+{% if r.yara and r.yara.matches %}
+<h2>Luật YARA khớp</h2>
+<div class="card"><table><tr><th>Luật</th><th>Mức độ</th><th>Mô tả</th></tr>
+{% for m in r.yara.matches %}<tr><td class="mono">{{ m.rule }}</td><td><span class="pill sev-{{ m.severity }}">{{ sev_label[m.severity] }}</span></td><td>{{ m.description }}</td></tr>{% endfor %}</table></div>
+{% endif %}
+
+{% if r.javascript and r.javascript.has_javascript %}
+<h2>JavaScript ({{ r.javascript.javascript_count }} đoạn)</h2>
+{% for s in r.javascript.javascript_sources[:6] %}
+<div class="card">
+<p><b>#{{ s.id }} · {{ s.source }}</b> · {{ s.location }} · kích hoạt: {{ s.trigger }}{% if s.auto_execute %} (tự chạy){% endif %}</p>
+<div class="grid"><div><p class="sub">Mã gốc</p><pre>{{ s.full_content[:2500] }}</pre></div>
+<div><p class="sub">Sau giải mã{% if s.deobfuscation.techniques %} ({{ s.deobfuscation.techniques.keys()|join(', ') }}){% endif %}</p><pre>{{ s.deobfuscated[:2500] }}</pre></div></div>
+</div>{% endfor %}
+{% endif %}
+
+<h2>Liên kết và tệp nhúng</h2>
+<div class="card">
+{% if r.links and r.links.links %}
+<table><tr><th>URL{% if defang %} (đã defang){% endif %}</th><th>Mức độ</th><th>Cờ cảnh báo</th></tr>
+{% for l in r.links.links[:60] %}<tr><td class="mono hash">{{ l.defanged if defang else l.url }}</td><td><span class="pill sev-{{ l.risk }}">{{ sev_label[l.risk] }}</span></td><td>{{ l.flags|join('; ') }}</td></tr>{% endfor %}</table>
+{% else %}<p class="sub">Không có liên kết.</p>{% endif %}
+</div>
+<div class="card">
+{% if r.embedded and r.embedded.files %}
+<table><tr><th>Tệp nhúng</th><th>Loại thật</th><th>Mức độ</th><th>SHA-256</th></tr>
+{% for f in r.embedded.files %}<tr><td>{{ f.filename }}<div class="sub">{{ f.reasons|join(' ') }}</div></td><td>{{ f.detected_type }}</td><td><span class="pill sev-{{ f.risk }}">{{ sev_label[f.risk] }}</span></td><td class="mono hash">{{ f.sha256 }}</td></tr>{% endfor %}</table>
+{% else %}<p class="sub">Không có tệp đính kèm.</p>{% endif %}
+</div>
+
+{% if r.metadata %}
+<h2>Metadata và pháp y số</h2>
+<div class="card"><table class="kv">
+{% for k, v in r.metadata.document_info.items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}
+<tr><td>Phiên bản PDF</td><td>{{ r.metadata.structural_info.pdf_version }}</td></tr>
+<tr><td>Số trang</td><td>{{ r.metadata.structural_info.page_count }}</td></tr>
+<tr><td>Cập nhật tăng dần</td><td>{{ r.metadata.edit_history.incremental_updates }}</td></tr>
+</table></div>
+{% endif %}
+{% if r.forensics %}
+<div class="card"><table class="kv">
+<tr><td>Phương pháp bảo toàn</td><td>{{ r.forensics.method }}</td></tr>
+<tr><td>mtime / atime khôi phục</td><td>{{ 'Có' if r.forensics.mtime_unchanged and r.forensics.atime_restored else 'Không' }}</td></tr>
+<tr><td>SHA-256 trước = sau</td><td>{{ 'Khớp' if r.forensics.hash_unchanged else ('Không khớp' if r.forensics.hash_unchanged is false else 'Không kiểm tra') }}</td></tr>
+<tr><td>Ghi chú</td><td class="sub">{{ r.forensics.ctime_note }}</td></tr>
+</table></div>
+{% endif %}
+
+<p class="foot">Báo cáo sinh tự động từ phân tích tĩnh; điểm rủi ro mang tính hỗ trợ quyết định, không thay thế phân tích động trong sandbox. URL trong danh sách liên kết và chỉ báo được defang để tránh bấm nhầm; mã JavaScript được hiển thị nguyên văn dưới dạng văn bản (không phải liên kết).</p>
+</div></body></html>

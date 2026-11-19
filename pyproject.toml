@@ -1,0 +1,45 @@
+[project]
+name = "pdfchecker"
+version = "2.0.0"
+description = "PDFChecker: phân tích tĩnh và phát hiện mã độc trong tập tin PDF (CLI + Web Dashboard)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "PyMuPDF>=1.24.0",
+    "requests>=2.31.0",
+    "keyring>=24.3.0",
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.27.0",
+    "python-multipart>=0.0.9",
+    "jinja2>=3.1.0",
+    "reportlab>=4.0.0",
+]
+
+[project.optional-dependencies]
+yara = ["yara-python>=4.5.0"]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+
+[project.scripts]
+pdfchecker = "main:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "" = "source" }
+py-modules = ["main", "cli_render"]
+
+[tool.setuptools.packages.find]
+where = ["source"]
+include = ["core*", "web*"]
+
+[tool.setuptools.package-data]
+core = ["templates/*"]
+web = ["templates/*", "static/*", "static/vendor/*", "static/vendor/fonts/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Ghi file tạm của pytest vào tests/.tmp để chỉ cần loại trừ Defender đúng 1 thư mục `tests`
+addopts = "--basetemp=tests/.tmp"
+filterwarnings = ["ignore::DeprecationWarning"]
