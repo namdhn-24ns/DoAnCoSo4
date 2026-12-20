@@ -24,7 +24,7 @@ def calculate_file_hashes(file_path: str) -> Dict[str, str]:
                 sha1.update(chunk)
                 sha256.update(chunk)
     except OSError as e:
-        raise OSError(f"Lỗi đọc file {file_path}: {e}")
+        raise OSError(f"Lỗi đọc file {file_path}: {e}") from e
     return {"MD5": md5.hexdigest(), "SHA-1": sha1.hexdigest(), "SHA-256": sha256.hexdigest()}
 
 

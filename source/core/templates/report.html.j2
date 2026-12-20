@@ -72,7 +72,7 @@ pre{background:var(--code);border:1px solid var(--line);border-radius:10px;paddi
 <tr><td>Tên file</td><td>{{ r.file.name }}</td></tr>
 <tr><td>Đường dẫn</td><td class="hash">{{ r.file.path }}</td></tr>
 <tr><td>Kích thước</td><td>{{ r.file.size_human }} ({{ r.file.size }} byte)</td></tr>
-<tr><td>Loại nhận diện</td><td>{{ r.file.detected_type }}{% if not r.file.valid_pdf %} (không phải PDF hợp lệ){% endif %}</td></tr>
+<tr><td>Loại nhận diện</td><td>{{ r.file.detected_type }}{% if r.file.valid_pdf is sameas false %} (không phải PDF hợp lệ){% endif %}</td></tr>
 {% if r.hashes %}{% for k, v in r.hashes.items() %}<tr><td>{{ k }}</td><td class="mono hash">{{ v }}</td></tr>{% endfor %}{% endif %}
 </table></div>
 

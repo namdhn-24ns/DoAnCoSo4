@@ -204,3 +204,20 @@ def test_yara_rules_dir_with_non_ascii_path(tmp_path):
     assert sc.errors == []
     if sc.available:
         assert len(sc.rule_files) == 2
+
+
+def test_unreadable_file_fails_closed_not_safe(samples, tmp_path, monkeypatch):
+    """Hồi quy: file bị antivirus chặn (Errno 22) từng bị chấm SAFE 12/100 và làm báo cáo PDF văng lỗi."""
+    import core.analyzer as an
+    from core.report_generator import generate_report
+
+    def blocked(path):
+        raise OSError(22, "Invalid argument")
+    monkeypatch.setattr(an, "calculate_file_hashes", blocked)
+    r = analyze_pdf(str(samples["benign"]))
+    assert r["file"]["analysis_failed"] is True
+    assert r["risk"]["verdict"] != "SAFE" and r["risk"]["score"] >= 25
+    assert any(i["id"] == "ANALYSIS_INCOMPLETE" for i in r["risk"]["indicators"])
+    assert any("antivirus" in e for e in r["errors"])
+    for fmt in ("pdf", "html", "json"):
+        generate_report(r, fmt, out_dir=str(tmp_path))
