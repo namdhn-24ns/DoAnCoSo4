@@ -40,4 +40,11 @@ def isolated_home(tmp_path, monkeypatch):
 @pytest.fixture(scope="session")
 def samples(tmp_path_factory):
     from make_samples import build_samples
-    return build_samples(tmp_path_factory.mktemp("samples"))
+    paths = build_samples(tmp_path_factory.mktemp("samples"))
+    for name, p in paths.items():
+        try:
+            open(p, "rb").close()
+        except OSError as e:
+            pytest.skip(f"Không đọc được mẫu '{name}' ({e}). Antivirus/Defender có thể đang chặn thư mục "
+                        f"tests/.tmp: hãy thêm exclusion cho thư mục 'tests' rồi chạy lại.")
+    return paths

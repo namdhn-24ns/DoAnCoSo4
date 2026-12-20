@@ -44,7 +44,7 @@ PDFChecker/
 │       ├── static/{styles.css, core.js, views.js}
 │       ├── static/vendor/        # Tailwind đã biên dịch, Chart.js, font (chạy offline)
 │       └── tailwind/             # cấu hình để build lại CSS
-└── tests/                    # 45 test (pytest) + bộ sinh PDF mẫu vô hại
+└── tests/                    # 47 test (pytest) + bộ sinh PDF mẫu vô hại
 ```
 
 ## 2. Cài đặt
@@ -150,7 +150,7 @@ File tải lên qua web được lưu bản sao tạm; mtime của bản sao đ�
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest tests -q        # 45 test, không cần mạng, không cần API key thật
+python -m pytest tests -q        # 47 test, không cần mạng, không cần API key thật
 ```
 
 ## 9. Giới hạn của phân tích tĩnh

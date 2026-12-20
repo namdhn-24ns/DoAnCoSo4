@@ -23,7 +23,7 @@ async function renderScan(id) {
       <div class="flex items-center gap-3 mt-4 flex-wrap">${verdictBadge(risk.verdict)}
         <span class="muted">${risk.high_count} chỉ báo mức cao, ${risk.medium_count} trung bình, ${risk.low_count} thấp</span></div>
       <p class="mt-3" style="max-width:62ch">${esc(risk.summary)}</p>
-      ${!f.valid_pdf ? `<p class="mt-3"><span class="chip chip-bad">${esc(f.invalid_reason || 'Không phải PDF hợp lệ')}</span></p>` : ''}
+      ${f.analysis_failed ? `<p class="mt-3"><span class="chip chip-bad">Phân tích không hoàn tất: ${esc((r.errors || []).join(' '))}</span></p>` : f.valid_pdf === false ? `<p class="mt-3"><span class="chip chip-bad">${esc(f.invalid_reason || 'Không phải PDF hợp lệ')}</span></p>` : ''}
       <div class="flex gap-2 mt-4 flex-wrap">
         <a class="btn btn-primary" href="/api/scans/${r.scan_id}/report?fmt=pdf" download>Xuất báo cáo PDF</a>
         <a class="btn" href="/api/scans/${r.scan_id}/report?fmt=html" download>HTML</a>

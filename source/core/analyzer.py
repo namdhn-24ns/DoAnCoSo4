@@ -34,6 +34,19 @@ ProgressCb = Optional[Callable[[dict], None]]
 MAX_YARA_RAW = 50 * 1024 * 1024
 
 
+def _antivirus_hint(exc: BaseException) -> Optional[str]:
+    """Nhận diện lỗi mở file do antivirus chặn trên Windows (Errno 22 / WinError 225)."""
+    seen = set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        if isinstance(exc, OSError) and (getattr(exc, "winerror", None) == 225 or exc.errno == 22):
+            return ("Hệ điều hành từ chối mở file (Errno 22 / WinError 225). Nguyên nhân thường gặp là "
+                    "antivirus (Windows Defender) đang chặn file này; kiểm tra bằng Get-MpThreatDetection "
+                    "hoặc loại trừ thư mục chứa mẫu. Kết quả này KHÔNG có nghĩa file an toàn.")
+        exc = exc.__cause__ or exc.__context__
+    return None
+
+
 def _emit(cb: ProgressCb, **event) -> None:
     if cb:
         try:
@@ -52,7 +65,7 @@ def _base_result(path: str, options: AnalysisOptions) -> dict:
         "operator": options.operator,
         "duration_ms": 0,
         "file": {"name": p.name, "path": str(p.resolve()) if p.exists() else str(p), "size": 0,
-                 "size_human": "0 B", "valid_pdf": False, "detected_type": None,
+                 "size_human": "0 B", "valid_pdf": None, "analysis_failed": False, "detected_type": None,
                  "pdf_header_offset": None, "invalid_reason": None, "executable_disguised": False},
         "hashes": None,
         "virustotal": {"enabled": False, "file": None, "lookups": 0, "requests": 0, "cache_hits": 0},
@@ -75,6 +88,7 @@ def error_result(path: str, message: str, options: Optional[AnalysisOptions] = N
     result = _base_result(path, options or AnalysisOptions())
     result["errors"].append(message)
     result["file"]["invalid_reason"] = message
+    result["file"]["analysis_failed"] = True
     return _finish(result, started)
 
 
@@ -108,8 +122,10 @@ def analyze_pdf(path: str, options: Optional[AnalysisOptions] = None,
     except Exception as e:  # noqa: BLE001
         logger.exception("Lỗi phân tích %s", path)
         result["errors"].append(f"Lỗi phân tích: {type(e).__name__}: {e}")
-        if result["forensics"] is None:
-            result["forensics"] = None
+        result["file"]["analysis_failed"] = True
+        hint = _antivirus_hint(e)
+        if hint:
+            result["errors"].append(hint)
     _emit(progress, stage="score", file=result["file"]["name"], percent=95)
     return _finish(result, started)
 

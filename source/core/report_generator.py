@@ -287,9 +287,8 @@ def render_pdf(result: dict, out_path: str, defang: bool = True) -> str:
     if risk["indicators"]:
         rows = [[P("Mức độ", small), P("Chỉ báo", small), P("Chi tiết / bằng chứng", small), P("Điểm", small)]]
         for ind in risk["indicators"][:60]:
-            detail = ind["detail"] + (f"\n{ind['evidence']}" if ind["evidence"] else "")
             rows.append([sev_badge(ind["severity"]), P(ind["title"]),
-                         [P(ind["detail"])] + ([PM(truncate(ind["evidence"], 200))] if ind["evidence"] else []),
+                         [P(ind["detail"] or "")] + ([PM(truncate(ind["evidence"], 200))] if ind["evidence"] else []),
                          P(str(ind["points"]))])
         story.append(table(rows, [20 * mm, 52 * mm, 90 * mm, 12 * mm]))
     else:
@@ -300,7 +299,7 @@ def render_pdf(result: dict, out_path: str, defang: bool = True) -> str:
     f = result["file"]
     rows = [[P("Tên file", small), P(f["name"])], [P("Đường dẫn", small), PM(f["path"])],
             [P("Kích thước", small), P(f"{f['size_human']} ({f['size']} byte)")],
-            [P("Loại nhận diện", small), P(f"{f['detected_type']}" + ("" if f["valid_pdf"] else " (không phải PDF hợp lệ)"))]]
+            [P("Loại nhận diện", small), P(f"{f['detected_type']}" + (" (không phải PDF hợp lệ)" if f["valid_pdf"] is False else ""))]]
     for k, v in (result.get("hashes") or {}).items():
         rows.append([P(k, small), PM(v)])
     story.append(table(rows, [34 * mm, 140 * mm], header=False))

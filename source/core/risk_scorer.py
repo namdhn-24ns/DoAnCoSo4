@@ -190,12 +190,17 @@ def _score_metadata(r: dict, out: List[Indicator]) -> None:
 
 def _score_file(r: dict, out: List[Indicator]) -> None:
     f = r.get("file") or {}
+    if f.get("analysis_failed"):
+        err = r.get("errors") or ["Không rõ nguyên nhân"]
+        _ind(out, "ANALYSIS_INCOMPLETE", "file", "medium", "Phân tích không hoàn tất: không thể kết luận an toàn", 25,
+             " ".join(err[:2]))
+        return
     if f.get("valid_pdf") is False:
         if f.get("executable_disguised"):
             _ind(out, "FILE_DISGUISED_EXEC", "file", "high", "File đội lốt PDF nhưng là mã thực thi", 40,
                  f"Nội dung thật: {f.get('detected_type')}.")
         else:
-            _ind(out, "FILE_NOT_PDF", "file", "medium", "Không phải PDF hợp lệ", 12, f.get("invalid_reason", ""))
+            _ind(out, "FILE_NOT_PDF", "file", "medium", "Không phải PDF hợp lệ", 12, f.get("invalid_reason") or "")
 
 
 _SCORERS = (_score_file, _score_virustotal, _score_js, _score_structure, _score_entropy,
