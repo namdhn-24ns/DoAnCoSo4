@@ -4,6 +4,8 @@ from __future__ import annotations
 import os
 import sys
 
+from core.link_extractor import defang_url
+
 _COLORS = {"red": "31", "green": "32", "yellow": "33", "blue": "34", "orange": "38;5;173",
            "gray": "90", "bold": "1"}
 SEV_COLOR = {"high": "red", "medium": "yellow", "low": "green", "info": "gray"}
@@ -108,8 +110,11 @@ def render_structure(r: dict, color: bool) -> None:
 def render_yara(r: dict, color: bool) -> None:
     y = r.get("yara") or {}
     hr("Luật YARA", color)
+    if y.get("enabled") is False:
+        print("Đã tắt YARA trong lần quét này (--no-yara).")
+        return
     if not y.get("available"):
-        print("YARA không khả dụng: " + str((y.get("status") or {}).get("reason") or "chưa chạy"))
+        print("YARA không khả dụng: " + str((y.get("status") or {}).get("reason") or "không rõ lý do"))
         return
     if not y["matches"]:
         print("Không có luật nào khớp.")
@@ -133,7 +138,7 @@ def render_js(r: dict, color: bool, show_code: bool = True) -> None:
         for a in s["dangerous_apis"]:
             print(c(f"  API đáng ngờ: {a['api']} {a['cve'] or ''} - {a['description']}", SEV_COLOR[a["severity"]], color))
         for u in s["iocs"]["urls"]:
-            print(f"  URL: {u.replace('http', 'hxxp', 1).replace('.', '[.]')}")
+            print(f"  URL: {defang_url(u)}")
         if show_code:
             print(c("  --- mã gốc ---", "gray", color))
             print(_indent(s["content"]))

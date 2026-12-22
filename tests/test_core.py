@@ -221,3 +221,26 @@ def test_unreadable_file_fails_closed_not_safe(samples, tmp_path, monkeypatch):
     assert any("antivirus" in e for e in r["errors"])
     for fmt in ("pdf", "html", "json"):
         generate_report(r, fmt, out_dir=str(tmp_path))
+
+
+def test_pdf_version_parsed(samples):
+    """Hồi quy: PyMuPDF trả "PDF 1.7" nên pdf_version từng là Unknown."""
+    r = analyze_pdf(str(samples["benign"]), AnalysisOptions(run_yara=False))
+    assert r["metadata"]["structural_info"]["pdf_version"].startswith("PDF-1.")
+
+
+def test_yara_disabled_is_reported_as_disabled(samples, capsys):
+    import cli_render
+    r = analyze_pdf(str(samples["benign"]), AnalysisOptions(run_yara=False))
+    assert r["yara"]["enabled"] is False
+    cli_render.render_yara(r, False)
+    out = capsys.readouterr().out
+    assert "Đã tắt YARA" in out and "không khả dụng" not in out
+
+
+def test_cli_js_url_defang_keeps_path(samples, capsys):
+    import cli_render
+    r = analyze_pdf(str(samples["js_openaction"]), AnalysisOptions(run_yara=False))
+    cli_render.render_js(r, False, show_code=False)
+    out = capsys.readouterr().out
+    assert "hxxp://evil[.]example/p.exe" in out and "p[.]exe" not in out
