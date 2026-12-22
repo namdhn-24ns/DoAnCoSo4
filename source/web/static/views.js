@@ -119,7 +119,7 @@ function tabStructure(r) {
     ${card(`Entropy của stream (${s.analyzed}/${s.total} stream)`, `<p class="muted text-sm">Vạch đen là ngưỡng ${s.threshold} bit/byte. Entropy cao sau giải nén gợi ý payload mã hoá hoặc nén nhiều lớp. Ảnh và font được bỏ qua.</p>
       <p>${s.suspicious_count ? `<span class="chip chip-bad">${s.suspicious_count} stream đáng ngờ</span>` : '<span class="chip chip-ok">Không có stream đáng ngờ</span>'} <span class="muted">entropy cao nhất ${s.max_entropy}</span></p>
       ${srows ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>XRef</th><th>Loại</th><th>Filter</th><th>Thang 0 đến 8</th><th>Entropy</th><th>Ghi chú</th></tr></thead><tbody>${srows}</tbody></table></div>` : ''}`)}
-    ${card('Luật YARA', y.available ? (ymatches || '<p><span class="chip chip-ok">Không có luật nào khớp</span></p>') : `<p><span class="chip chip-warn">YARA không khả dụng</span> <span class="muted">${esc((y.status && y.status.reason) || 'Chưa chạy YARA trong lần quét này.')}</span></p>`)}
+    ${card('Luật YARA', y.enabled === false ? '<p><span class="chip">Đã tắt</span> <span class="muted">YARA không được bật trong lần quét này.</span></p>' : y.available ? (ymatches || '<p><span class="chip chip-ok">Không có luật nào khớp</span></p>') : `<p><span class="chip chip-warn">YARA không khả dụng</span> <span class="muted">${esc((y.status && y.status.reason) || 'Chưa chạy YARA trong lần quét này.')}</span></p>`)}
   </div>`;
 }
 
@@ -162,7 +162,15 @@ function tabJs(r) {
       ${pats ? card('Mẫu đáng ngờ', `<div class="tbl-wrap"><table class="tbl"><tbody>${pats}</tbody></table></div>`) : ''}
     </div></div>`;
 }
-function defangLocal(u) { return u.replace(/^http/i, 'hxxp').replace(/\./g, '[.]'); }
+function defangLocal(u) {
+  // Giống link_extractor.defang_url: chỉ bọc dấu chấm và @ ở phần host, giữ nguyên đường dẫn.
+  const out = String(u).replace(/^http/i, 'hxxp').replace(/^ftp:\/\//i, 'fxp://');
+  const i = out.indexOf('://');
+  if (i < 0) return out.replace(/\./g, '[.]');
+  const rest = out.slice(i + 3), slash = rest.indexOf('/');
+  const host = slash < 0 ? rest : rest.slice(0, slash), tail = slash < 0 ? '' : rest.slice(slash);
+  return out.slice(0, i + 3) + host.replace(/\./g, '[.]').replace(/@/g, '[@]') + tail;
+}
 function bindJs() { $$('[data-js]').forEach(b => b.onclick = () => { S2.jsIndex = +b.dataset.js; showTab(); }); }
 
 /* ------------------------------------------------------------ tab 4: links & file nhúng */

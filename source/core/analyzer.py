@@ -70,7 +70,7 @@ def _base_result(path: str, options: AnalysisOptions) -> dict:
         "hashes": None,
         "virustotal": {"enabled": False, "file": None, "lookups": 0, "requests": 0, "cache_hits": 0},
         "metadata": None, "structure": None, "javascript": None, "links": None,
-        "embedded": None, "yara": {"available": False, "matches": [], "status": None},
+        "embedded": None, "yara": {"enabled": options.run_yara, "available": False, "matches": [], "status": None},
         "risk": None, "iocs": None, "forensics": None, "errors": [], "warnings": [],
     }
 

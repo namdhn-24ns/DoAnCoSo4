@@ -19,7 +19,8 @@ MAX_PAGES_SAMPLED = 50
 
 logger = logging.getLogger(__name__)
 
-PDF_VERSION_PATTERN = re.compile(r"PDF-[\d.]+", re.IGNORECASE)
+# PyMuPDF trả "PDF 1.7" (dấu cách); header thô là "PDF-1.7": chấp nhận cả hai.
+PDF_VERSION_PATTERN = re.compile(r"PDF[-\s]*(\d+(?:\.\d+)?)", re.IGNORECASE)
 PDFA_PART_PATTERN = re.compile(r"<pdfaid:part>([^<]*)</pdfaid:part>", re.IGNORECASE)
 PDFA_CONFORMANCE_PATTERN = re.compile(r"<pdfaid:conformance>([^<]*)</pdfaid:conformance>", re.IGNORECASE)
 PDFX_PATTERNS = [
@@ -83,7 +84,7 @@ def detect_pdf_format(doc, xmp_cache=None) -> dict:
             info["format"] = metadata["format"]
             m = PDF_VERSION_PATTERN.search(metadata["format"])
             if m:
-                info["version"] = m.group(0)
+                info["version"] = f"PDF-{m.group(1)}"
         xmp = xmp_cache if xmp_cache is not None else doc.get_xml_metadata()
         if xmp:
             part = PDFA_PART_PATTERN.search(xmp)
